@@ -28,11 +28,22 @@
         <div class="card-footer bg-white d-flex justify-content-between">
             <a href="{% url 'mailings:campaign_list' %}" class="btn btn-secondary">⬅️ Назад к списку</a>
             <div>
-                <a href="{% url 'mailings:campaign_send' campaign.pk %}" class="btn btn-success me-2" onclick="return confirm('Вы уверены, что хотите запустить рассылку прямо сейчас?');">
-                    🚀 Запустить рассылку
-                </a>
-                <a href="{% url 'mailings:campaign_update' campaign.pk %}" class="btn btn-outline-secondary">✏️ Редактировать</a>
-                <a href="{% url 'mailings:campaign_delete' campaign.pk %}" class="btn btn-outline-danger">❌ Удалить</a>
+                {% if user == campaign.owner %}
+                    <a href="{% url 'mailings:campaign_send' campaign.pk %}" class="btn btn-success me-2" onclick="return confirm('Вы уверены, что хотите запустить рассылку прямо сейчас?');">
+                        🚀 Запустить рассылку
+                    </a>
+                    <a href="{% url 'mailings:campaign_update' campaign.pk %}" class="btn btn-outline-secondary">✏️ Редактировать</a>
+                    <a href="{% url 'mailings:campaign_delete' campaign.pk %}" class="btn btn-outline-danger">❌ Удалить</a>
+                {% endif %}
+
+                {% if user.is_superuser or user.groups.all.0.name == 'Manager' %}
+                    <form action="{% url 'mailings:campaign_stop' campaign.pk %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-warning ms-2" onclick="return confirm('Вы уверены, что хотите принудительно остановить эту рассылку?');">
+                            🛑 Остановить (Менеджер)
+                        </button>
+                    </form>
+                {% endif %}
             </div>
         </div>
     </div>

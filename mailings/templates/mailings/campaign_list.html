@@ -39,8 +39,10 @@
                                 {% endif %}
                             </td>
                             <td class="text-end">
-                                <a href="{% url 'mailings:campaign_update' camp.pk %}" class="btn btn-sm btn-outline-secondary">✏️</a>
-                                <a href="{% url 'mailings:campaign_delete' camp.pk %}" class="btn btn-sm btn-outline-danger">❌</a>
+                                {% if user == camp.owner %}
+                                    <a href="{% url 'mailings:campaign_update' camp.pk %}" class="btn btn-sm btn-outline-secondary">✏️</a>
+                                    <a href="{% url 'mailings:campaign_delete' camp.pk %}" class="btn btn-sm btn-outline-danger">❌</a>
+                                {% endif %}
                             </td>
                         </tr>
                         {% endfor %}

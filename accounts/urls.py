@@ -23,4 +23,6 @@ urlpatterns = [
     path('reset/done/',
          auth_views.PasswordResetCompleteView.as_view(template_name='accounts/password_reset_complete.html'),
          name='password_reset_complete'),
+    path('users/', views.UserListView.as_view(), name='user_list'),
+    path('users/<int:pk>/toggle-block/', views.ToggleUserBlockView.as_view(), name='toggle_block'),
 ]

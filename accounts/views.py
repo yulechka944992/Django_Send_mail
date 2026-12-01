@@ -1,3 +1,4 @@
+from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.contrib.auth.models import User
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth.views import PasswordResetView
@@ -5,11 +6,12 @@ from django.core.mail import send_mail
 from django.urls import reverse_lazy
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
-from django.views.generic import CreateView
+from django.views import View
+from django.views.generic import CreateView, ListView
 from .forms import RegisterForm
 from django.urls import reverse
 from django.contrib import messages
-from django.shortcuts import redirect
+from django.shortcuts import redirect, get_object_or_404
 
 
 class RegisterView(CreateView):
@@ -92,4 +94,35 @@ class CustomPasswordResetView(PasswordResetView):
             pass
 
         return response
+
+
+class UserListView(LoginRequiredMixin, UserPassesTestMixin, ListView):
+    model = User
+    template_name = 'accounts/user_list.html'
+    context_object_name = 'users'
+
+    def test_func(self):
+        return (self.request.user.is_superuser or
+                self.request.user.groups.filter(name='Manager').exists())
+
+
+class ToggleUserBlockView(LoginRequiredMixin, UserPassesTestMixin, View):
+    def test_func(self):
+        return (self.request.user.is_superuser or
+                self.request.user.groups.filter(name='Manager').exists())
+
+    def post(self, request, pk):
+        user_to_toggle = get_object_or_404(User, pk=pk)
+
+        if user_to_toggle == request.user or user_to_toggle.is_superuser:
+            messages.error(request, "Вы не можете заблокировать этого пользователя.")
+            return redirect('accounts:user_list')
+
+        user_to_toggle.is_active = not user_to_toggle.is_active
+        user_to_toggle.save()
+
+        status_text = "разблокирован" if user_to_toggle.is_active else "заблокирован"
+        messages.success(request, f"Пользователь {user_to_toggle.username} {status_text}.")
+
+        return redirect('accounts:user_list')
 

@@ -15,6 +15,9 @@ def send_campaign(campaign, batch_size=100):
     if not (campaign.start_time <= now <= campaign.end_time):
         return False, "Ошибка: Текущее время находится вне интервала рассылки."
 
+    if Attempt.objects.filter(mailing=campaign).exists():
+        return False, "Ошибка: Эта рассылка уже была запущена ранее. Повторная отправка запрещена."
+
     recipients = campaign.recipients.all()
     if not recipients:
         return False, "Ошибка: У рассылки нет получателей."

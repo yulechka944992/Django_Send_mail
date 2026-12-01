@@ -15,5 +15,6 @@ urlpatterns = [
     path('campaigns/<int:pk>/update/', views.CampaignUpdateView.as_view(), name='campaign_update'),
     path('campaigns/<int:pk>/delete/', views.CampaignDeleteView.as_view(), name='campaign_delete'),
     path('campaigns/<int:pk>/send/', views.start_campaign, name='campaign_send'),
-    path('statistics/', views.StatisticsView.as_view(), name='statistics')
+    path('statistics/', views.StatisticsView.as_view(), name='statistics'),
+    path('campaigns/<int:pk>/stop/', views.StopCampaignView.as_view(), name='campaign_stop'),
 ]
